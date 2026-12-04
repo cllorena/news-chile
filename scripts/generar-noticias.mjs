@@ -32,7 +32,7 @@ const PAUSA_REINTENTO_IMAGEN_MS = 30000;
 const MAX_REINTENTOS_IMAGEN = 3;
 const MIN_IMAGE_BYTES = 15 * 1024;
 const FETCH_TIMEOUT_MS = 15000;
-const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
 const GEMINI_RETRY_DELAYS_MS = [15000, 30000];
 const CATEGORIAS_VALIDAS = ['Política Chilena', 'Economía'];
 
@@ -280,18 +280,23 @@ export async function llamarGeminiConRespaldo(prompt, apiKey = process.env.GEMIN
         return await llamarGeminiModelo(modelo, prompt, apiKey);
       } catch (err) {
         ultimoError = err;
-        const esTransitorio = err.status === 503 || err.status === 429;
-        if (!esTransitorio) {
+        const esReintentable = err.status === 503 || err.status === 429;
+        const esFallbackPermitido = esReintentable || err.status === 404;
+
+        if (!esFallbackPermitido) {
           throw err;
         }
 
-        if (intento < maxIntentos) {
+        if (esReintentable && intento < maxIntentos) {
           const esperaMs = GEMINI_RETRY_DELAYS_MS[intento - 1];
           console.warn(
             `⚠ Gemini (${modelo}) devolvió HTTP ${err.status}. Reintento ${intento + 1}/${maxIntentos} en ${esperaMs / 1000}s...`
           );
           await sleep(esperaMs);
+          continue;
         }
+
+        break;
       }
     }
 
