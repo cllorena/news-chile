@@ -1,0 +1,147 @@
+---
+import '../../styles/global.css';
+import {
+  CATEGORIAS_MENU,
+  formatearFecha,
+  getNoticiasPorCategoria,
+  normalizarCategoria,
+} from '../../lib/noticias.js';
+import Sidebar from '../../components/Sidebar.astro';
+import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
+
+const { categoria } = Astro.params;
+const catConfig = CATEGORIAS_MENU.find((c) => c.slug === normalizarCategoria(categoria));
+
+if (!catConfig) {
+  return Astro.redirect('/');
+}
+
+const categoriaActual = catConfig.nombre;
+
+const todasCategoria = getNoticiasPorCategoria(categoriaActual);
+const noticias = todasCategoria.slice(0, catConfig.limite);
+const fechaHoy = new Date().toLocaleDateString('es-CL', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{categoriaActual} | The Daily Chronicle</title>
+    <GoogleAnalytics />
+    <link href="https://googleapis.com" rel="stylesheet" />
+    <style>
+      .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
+      body { font-family: 'Inter', system-ui, sans-serif; }
+    </style>
+  </head>
+
+  <body class="bg-[#F8F9FA] text-slate-900 antialiased">
+    <div class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
+        <span class="capitalize">{fechaHoy} · Edición Chile</span>
+        <span class="text-amber-400 font-medium">news-chile.com</span>
+      </div>
+    </div>
+
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 py-7 flex flex-col items-center text-center">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-11 h-11 bg-slate-950 text-amber-400 rounded-lg flex items-center justify-center border-2 border-red-700">
+            <svg xmlns="http://w3.org" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+              <path d="M18 14h-8" /><path d="M15 18h-5" /><path d="M10 6h8v4h-8V6Z" />
+            </svg>
+          </div>
+          <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-red-700">Periodismo Independiente · Libre Mercado</span>
+        </div>
+        <a href="/" class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950">THE DAILY CHRONICLE</a>
+      </div>
+
+      <nav class="border-t border-b-2 border-slate-900 bg-white sticky top-0 z-20">
+        <ul class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+          <li><a href="/" class="hover:text-red-700">Portada</a></li>
+          {CATEGORIAS_MENU.map((cat) => {
+            const activa = cat.slug === catConfig.slug;
+            return (
+              <li>
+                <a
+                  href={`/categoria/${cat.slug}`}
+                  class={activa ? 'text-red-700 border-b-2 border-red-700 pb-0.5' : 'hover:text-red-700'}
+                >
+                  {cat.nombre}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="border-b-2 border-slate-900 pb-3 flex items-baseline justify-between">
+          <h1 class="font-editorial text-3xl font-bold text-slate-950">{categoriaActual}</h1>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            {noticias.length} {noticias.length === 1 ? 'artículo' : 'artículos'}
+          </span>
+        </div>
+
+        {noticias.length > 0 ? (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {noticias.map((item) => (
+              <article class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                <div>
+                  {item.imagen_url && (
+                    <a href={`/noticia/${item.slug}`} class="block h-44 mb-4 rounded-lg overflow-hidden bg-slate-100">
+                      <img src={item.imagen_url} alt={item.titulo} referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                    </a>
+                  )}
+                  <div class="flex items-center justify-between text-xs mb-3">
+                    <span class="font-bold uppercase text-red-700">{item.categoria}</span>
+                    <span class="text-slate-400">
+                      {item.fuente_original}{formatearFecha(item.fecha_publicacion) ? ` • ${formatearFecha(item.fecha_publicacion)}` : ''}
+                    </span>
+                  </div>
+                  <h2 class="font-editorial text-xl font-bold text-slate-900 leading-snug mb-3">
+                    <a href={`/noticia/${item.slug}`} class="hover:text-red-700 transition-colors">{item.titulo}</a>
+                  </h2>
+                  <p class="text-sm text-slate-600 leading-relaxed mb-4">{item.bajada}</p>
+                  <a href={`/noticia/${item.slug}`} class="inline-block text-xs font-bold text-red-700 hover:underline mb-4">
+                    Leer nota completa →
+                  </a>
+                </div>
+                {item.analisis_editorial && (
+                  <div class="mt-2 p-3.5 bg-amber-50 border border-amber-200 rounded-lg">
+                    <p class="text-[11px] font-bold uppercase text-amber-900 mb-1">⚖️ Análisis Liberal</p>
+                    <p class="text-xs text-slate-800 leading-relaxed">{item.analisis_editorial}</p>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+            <p class="text-sm text-slate-600 mb-3">Aún no hay noticias publicadas en la categoría <strong>{categoriaActual}</strong>.</p>
+            <a href="/" class="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline">← Volver a Portada</a>
+          </div>
+        )}
+      </div>
+
+      <Sidebar />
+    </main>
+
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-16">
+      <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-center text-xs gap-4">
+        <p>© 2026 The Daily Chronicle / news-chile.com · Santiago, Chile.</p>
+        <p class="text-slate-500">Automatizado localmente con Node.js · Alojado en infraestructura propia.</p>
+      </div>
+    </footer>
+  </body>
+</html>
