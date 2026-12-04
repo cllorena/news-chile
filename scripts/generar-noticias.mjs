@@ -32,18 +32,33 @@ const PAUSA_REINTENTO_IMAGEN_MS = 30000;
 const MAX_REINTENTOS_IMAGEN = 3;
 const MIN_IMAGE_BYTES = 15 * 1024;
 const FETCH_TIMEOUT_MS = 15000;
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+const GEMINI_RETRY_DELAYS_MS = [15000, 30000];
 const CATEGORIAS_VALIDAS = ['Política Chilena', 'Economía'];
 
 const USER_AGENT =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const BROWSER_HEADERS = {
+  'User-Agent': USER_AGENT,
+  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'es-CL,es;q=0.9,en;q=0.8',
+};
 
 const FUENTES_RSS = [
   { nombre: 'Ex-Ante', url: 'https://www.ex-ante.cl/feed/' },
-  { nombre: 'BioBioChile', url: 'https://www.biobiochile.cl/lista/categorias/nacional/feed' },
 ];
 
 const FUENTES_HTML = [
+  {
+    nombre: 'BioBioChile',
+    url: 'https://www.biobiochile.cl/lista/categorias/nacional',
+    selectores: ['article h2 a', '.article-title a', 'article a', 'h2 a', 'h3 a'],
+  },
+  {
+    nombre: 'BioBioChile Economía',
+    url: 'https://www.biobiochile.cl/lista/categorias/economia',
+    selectores: ['article h2 a', '.article-title a', 'article a', 'h2 a', 'h3 a'],
+  },
   {
     nombre: 'El Líbero',
     url: 'https://ellibero.cl',
@@ -106,10 +121,19 @@ function guardarNoticiasLocales(noticias) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(recortadas, null, 2) + '\n', 'utf-8');
 }
 
+export async function fetchConCabeceras(url, opciones = {}) {
+  const { headers = {}, timeoutMs = FETCH_TIMEOUT_MS, ...rest } = opciones;
+  return fetch(url, {
+    ...rest,
+    headers: { ...BROWSER_HEADERS, ...headers },
+    signal: rest.signal ?? AbortSignal.timeout(timeoutMs),
+  });
+}
+
 async function obtenerTitularesRSS(fuente) {
   const parser = new Parser({
     timeout: FETCH_TIMEOUT_MS,
-    headers: { 'User-Agent': USER_AGENT },
+    headers: BROWSER_HEADERS,
   });
   const feed = await parser.parseURL(fuente.url);
   const items = (feed.items || []).slice(0, MAX_POR_MEDIO);
@@ -131,10 +155,7 @@ async function obtenerTitularesRSS(fuente) {
 }
 
 async function obtenerTitularesHTML(fuente) {
-  const res = await fetch(fuente.url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
+  const res = await fetchConCabeceras(fuente.url);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} al consultar ${fuente.url}`);
   }
@@ -160,7 +181,7 @@ async function obtenerTitularesHTML(fuente) {
 
       const parsed = new URL(urlAbsoluta);
       if (!parsed.hostname.includes(baseHost)) return;
-      if (/\/(categoria|category|tag|autor|author|etiqueta|page)\//i.test(parsed.pathname)) return;
+      if (/\/(categoria|categorias|category|tag|autor|autores|author|etiqueta|page)\//i.test(parsed.pathname)) return;
       if (parsed.pathname === '/' || parsed.pathname.length < 6) return;
       if (vistos.has(urlAbsoluta)) return;
 
@@ -203,9 +224,88 @@ async function recolectarTitulares() {
   return todos;
 }
 
-async function redactarConGemini(titular, apiKey) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+async function llamarGeminiModelo(modelo, prompt, apiKey) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`;
 
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.7,
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    const err = new Error(`Gemini API (${modelo}) HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  const data = await res.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) {
+    throw new Error(`Respuesta vacía de Gemini API (${modelo})`);
+  }
+
+  const limpio = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+  const parsed = JSON.parse(limpio);
+  const nota = Array.isArray(parsed) ? parsed[0] : parsed;
+
+  if (!nota?.titulo || !nota?.contenido) {
+    throw new Error(`JSON de Gemini incompleto (${modelo})`);
+  }
+
+  return nota;
+}
+
+export async function llamarGeminiConRespaldo(prompt, apiKey = process.env.GEMINI_API_KEY?.trim()) {
+  if (!apiKey) {
+    throw new Error('Falta GEMINI_API_KEY para llamar a Gemini');
+  }
+
+  let ultimoError;
+
+  for (let i = 0; i < GEMINI_MODELS.length; i++) {
+    const modelo = GEMINI_MODELS[i];
+    const maxIntentos = i === 0 ? GEMINI_RETRY_DELAYS_MS.length + 1 : 1;
+
+    for (let intento = 1; intento <= maxIntentos; intento++) {
+      try {
+        return await llamarGeminiModelo(modelo, prompt, apiKey);
+      } catch (err) {
+        ultimoError = err;
+        const esTransitorio = err.status === 503 || err.status === 429;
+        if (!esTransitorio) {
+          throw err;
+        }
+
+        if (intento < maxIntentos) {
+          const esperaMs = GEMINI_RETRY_DELAYS_MS[intento - 1];
+          console.warn(
+            `⚠ Gemini (${modelo}) devolvió HTTP ${err.status}. Reintento ${intento + 1}/${maxIntentos} en ${esperaMs / 1000}s...`
+          );
+          await sleep(esperaMs);
+        }
+      }
+    }
+
+    if (i < GEMINI_MODELS.length - 1) {
+      console.warn(
+        `⚠ ${modelo} no disponible (${ultimoError?.message}). Probando respaldo con ${GEMINI_MODELS[i + 1]}...`
+      );
+    }
+  }
+
+  throw ultimoError;
+}
+
+async function redactarConGemini(titular, apiKey) {
   const prompt = `Eres editor jefe de un medio digital chileno de línea editorial liberal clásica (defensa del libre mercado, propiedad privada, responsabilidad fiscal, Estado limitado y libertades individuales).
 
 A partir del siguiente titular y contexto de prensa chilena:
@@ -223,39 +323,7 @@ Redacta una nota periodística original en español de Chile (sin copiar textual
 - "categoria": estrictamente una de estas dos únicas opciones: "Política Chilena" o "Economía".
 - "prompt_imagen": descripción en inglés para generar una fotografía de fotoperiodismo realista relacionada con la noticia, sin texto, sin letras ni marcas de agua.`;
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(30000),
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.7,
-      },
-    }),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
-  }
-
-  const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error('Respuesta vacía de Gemini API');
-  }
-
-  const limpio = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-  const parsed = JSON.parse(limpio);
-  const nota = Array.isArray(parsed) ? parsed[0] : parsed;
-
-  if (!nota?.titulo || !nota?.contenido) {
-    throw new Error('JSON de Gemini incompleto');
-  }
-
-  return nota;
+  return await llamarGeminiConRespaldo(prompt, apiKey);
 }
 
 export function sanitizarPromptImagen(prompt) {
@@ -296,6 +364,10 @@ export async function descargarImagen(promptImagen, slug) {
       });
 
       if (!res.ok) {
+        if (res.status === 402) {
+          console.warn(`⚠ Pollinations devolvió HTTP 402 para "${slug}". Usando imagen de respaldo.`);
+          return null;
+        }
         throw new Error(`HTTP ${res.status}`);
       }
 
@@ -366,11 +438,11 @@ async function main() {
         redactada.prompt_imagen ||
         'Realistic photojournalism editorial photograph of Santiago Chile financial and political district, natural daylight, no text';
 
-      const imagen_url = await descargarImagen(promptImagen, slug);
-      if (!imagen_url) {
-        console.warn(`🗑 Noticia descartada por falta de imagen válida: "${redactada.titulo}"`);
-        continue;
-      }
+      const imagenFallback =
+        categoria === 'Economía'
+          ? '/img/fallback-economia.jpg'
+          : '/img/fallback-politica.jpg';
+      const imagen_url = (await descargarImagen(promptImagen, slug)) ?? imagenFallback;
 
       const registro = {
         id: crypto.randomUUID(),
