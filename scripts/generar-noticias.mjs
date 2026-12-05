@@ -30,7 +30,7 @@ const MAX_NOTICIAS = 150;
 const PAUSA_IMAGEN_MS = 60000;
 const PAUSA_REINTENTO_IMAGEN_MS = 30000;
 const MAX_REINTENTOS_IMAGEN = 3;
-const MIN_IMAGE_BYTES = 15 * 1024;
+const MIN_IMAGE_BYTES = 5000;
 const FETCH_TIMEOUT_MS = 15000;
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
 const GEMINI_RETRY_DELAYS_MS = [15000, 30000];
@@ -384,13 +384,14 @@ export async function descargarImagen(promptImagen, slug) {
         throw new Error(`Content-Type inválido (${contentType || 'desconocido'})`);
       }
 
-      if (buffer.length < MIN_IMAGE_BYTES) {
-        throw new Error(`Imagen demasiado pequeña (${buffer.length} bytes < ${MIN_IMAGE_BYTES})`);
+      if (buffer.length <= MIN_IMAGE_BYTES) {
+        throw new Error(`Imagen demasiado pequeña (${buffer.length} bytes <= ${MIN_IMAGE_BYTES})`);
       }
 
       fs.mkdirSync(IMG_DIR, { recursive: true });
       const rutaArchivo = path.join(IMG_DIR, `${slug}.jpg`);
       fs.writeFileSync(rutaArchivo, buffer);
+      fs.chmodSync(rutaArchivo, 0o644);
       return `/img/noticias/${slug}.jpg`;
     } catch (err) {
       console.warn(
