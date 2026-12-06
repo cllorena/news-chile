@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'The Daily Chronicle | Noticias de Chile y Análisis Liberal' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <GoogleAnalytics />
+    <link href="https://googleapis.com" rel="stylesheet" />
+    <style>
+      .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
+      body { font-family: 'Inter', system-ui, sans-serif; }
+    </style>
+  </head>
+
+  <body class="bg-[#F8F9FA] text-slate-900 antialiased">
+    <slot />
+
+    <script>
+      function initReveal() {
+        const elementos = Array.from(document.querySelectorAll('.reveal:not(.visible)'));
+        if (elementos.length === 0) return;
+
+        if (!('IntersectionObserver' in window)) {
+          elementos.forEach((el) => el.classList.add('visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          {
+            threshold: 0.12,
+            rootMargin: '0px 0px -40px 0px',
+          }
+        );
+
+        elementos.forEach((el) => observer.observe(el));
+
+        // Respaldo de seguridad si algún elemento visible queda pendiente por carga tardía
+        window.setTimeout(() => {
+          elementos.forEach((el) => {
+            if (!el.classList.contains('visible')) {
+              const rect = el.getBoundingClientRect();
+              if (rect.top < window.innerHeight + 100) {
+                el.classList.add('visible');
+                observer.unobserve(el);
+              }
+            }
+          });
+        }, 1200);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initReveal, { once: true });
+      } else {
+        initReveal();
+      }
+      document.addEventListener('astro:page-load', initReveal);
+    </script>
+  </body>
+</html>

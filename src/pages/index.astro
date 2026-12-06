@@ -1,8 +1,7 @@
 ---
-import '../styles/global.css';
+import Layout from '../layouts/Layout.astro';
 import { CATEGORIAS_MENU, formatearFecha, getNoticias, tieneImagenValida } from '../lib/noticias.js';
 import Sidebar from '../components/Sidebar.astro';
-import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 
 const noticias = getNoticias();
 
@@ -14,21 +13,7 @@ const noticiasSecundarias = noticiaPrincipal
 const fechaHoy = new Date().toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Daily Chronicle | Noticias de Chile y Análisis Liberal</title>
-    <GoogleAnalytics />
-    <link href="https://googleapis.com" rel="stylesheet" />
-    <style>
-      .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
-      body { font-family: 'Inter', system-ui, sans-serif; }
-    </style>
-  </head>
-
-  <body class="bg-[#F8F9FA] text-slate-900 antialiased">
+<Layout title="The Daily Chronicle | Noticias de Chile y Análisis Liberal">
     <div class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
         <span class="capitalize">{fechaHoy} · Edición Chile</span>
@@ -72,7 +57,7 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', { weekday: 'long', year:
     <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div class="lg:col-span-8 space-y-8">
         {noticiaPrincipal && (
-          <article class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <article class="reveal bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             {noticiaPrincipal.imagen_url && (
               <a href={`/noticia/${noticiaPrincipal.slug}`} class="block h-56 sm:h-80 bg-slate-900 relative overflow-hidden">
                 <img src={noticiaPrincipal.imagen_url} alt={noticiaPrincipal.titulo} referrerpolicy="no-referrer" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
@@ -109,8 +94,8 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', { weekday: 'long', year:
 
         {noticiasSecundarias.length > 0 && (
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {noticiasSecundarias.map((item) => (
-              <article class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+            {noticiasSecundarias.map((item, idx) => (
+              <article class={`reveal ${idx % 2 === 1 ? 'reveal-delay-1' : ''} bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between`}>
                 <div>
                   {item.imagen_url && (
                     <a href={`/noticia/${item.slug}`} class="block h-44 mb-4 rounded-lg overflow-hidden bg-slate-100">
@@ -152,5 +137,4 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', { weekday: 'long', year:
         <p class="text-slate-500">Automatizado localmente con Node.js · Alojado en infraestructura propia.</p>
       </div>
     </footer>
-  </body>
-</html>
+</Layout>

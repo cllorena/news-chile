@@ -1,5 +1,5 @@
 ---
-import '../../styles/global.css';
+import Layout from '../../layouts/Layout.astro';
 import {
   CATEGORIAS_MENU,
   formatearFecha,
@@ -7,7 +7,6 @@ import {
   normalizarCategoria,
 } from '../../lib/noticias.js';
 import Sidebar from '../../components/Sidebar.astro';
-import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
 
 const { categoria } = Astro.params;
 const catConfig = CATEGORIAS_MENU.find((c) => c.slug === normalizarCategoria(categoria));
@@ -28,21 +27,7 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', {
 });
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{categoriaActual} | The Daily Chronicle</title>
-    <GoogleAnalytics />
-    <link href="https://googleapis.com" rel="stylesheet" />
-    <style>
-      .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
-      body { font-family: 'Inter', system-ui, sans-serif; }
-    </style>
-  </head>
-
-  <body class="bg-[#F8F9FA] text-slate-900 antialiased">
+<Layout title={`${categoriaActual} | The Daily Chronicle`}>
     <div class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
         <span class="capitalize">{fechaHoy} · Edición Chile</span>
@@ -86,7 +71,7 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', {
 
     <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div class="lg:col-span-8 space-y-6">
-        <div class="border-b-2 border-slate-900 pb-3 flex items-baseline justify-between">
+        <div class="reveal border-b-2 border-slate-900 pb-3 flex items-baseline justify-between">
           <h1 class="font-editorial text-3xl font-bold text-slate-950">{categoriaActual}</h1>
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
             {noticias.length} {noticias.length === 1 ? 'artículo' : 'artículos'}
@@ -95,8 +80,8 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', {
 
         {noticias.length > 0 ? (
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {noticias.map((item) => (
-              <article class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+            {noticias.map((item, idx) => (
+              <article class={`reveal ${idx % 2 === 1 ? 'reveal-delay-1' : ''} bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between`}>
                 <div>
                   {item.imagen_url && (
                     <a href={`/noticia/${item.slug}`} class="block h-44 mb-4 rounded-lg overflow-hidden bg-slate-100">
@@ -143,5 +128,4 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', {
         <p class="text-slate-500">Automatizado localmente con Node.js · Alojado en infraestructura propia.</p>
       </div>
     </footer>
-  </body>
-</html>
+</Layout>
