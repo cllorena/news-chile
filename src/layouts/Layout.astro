@@ -1,12 +1,29 @@
 ---
-import '../styles/global.css';
-import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+import "../styles/global.css";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 
 interface Props {
   title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
 }
 
-const { title = 'The Daily Chronicle | Noticias de Chile y Análisis Liberal' } = Astro.props;
+const {
+  title = "The Daily Chronicle Chile | Actualidad, Política y Economía",
+  description = "Portal de noticias de Chile con análisis de política, economía y actualidad nacional.",
+  image = "/img/fallback-politica.jpg",
+  type = "website",
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, "https://news-chile.com").href;
+const ogImageUrl =
+  image.startsWith("http://") || image.startsWith("https://")
+    ? image
+    : new URL(
+        image.startsWith("/") ? image : `/${image}`,
+        "https://news-chile.com",
+      ).href;
 ---
 
 <!doctype html>
@@ -15,11 +32,37 @@ const { title = 'The Daily Chronicle | Noticias de Chile y Análisis Liberal' } 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:site_name" content="The Daily Chronicle Chile" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content={type} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
     <GoogleAnalytics />
-    <link href="https://googleapis.com" rel="stylesheet" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
-      body { font-family: 'Inter', system-ui, sans-serif; }
+      .font-editorial {
+        font-family: "Playfair Display", Georgia, serif;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+      }
     </style>
   </head>
 
@@ -28,11 +71,13 @@ const { title = 'The Daily Chronicle | Noticias de Chile y Análisis Liberal' } 
 
     <script>
       function initReveal() {
-        const elementos = Array.from(document.querySelectorAll('.reveal:not(.visible)'));
+        const elementos = Array.from(
+          document.querySelectorAll(".reveal:not(.visible)"),
+        );
         if (elementos.length === 0) return;
 
-        if (!('IntersectionObserver' in window)) {
-          elementos.forEach((el) => el.classList.add('visible'));
+        if (!("IntersectionObserver" in window)) {
+          elementos.forEach((el) => el.classList.add("visible"));
           return;
         }
 
@@ -40,26 +85,25 @@ const { title = 'The Daily Chronicle | Noticias de Chile y Análisis Liberal' } 
           (entries) => {
             for (const entry of entries) {
               if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
+                entry.target.classList.add("visible");
                 observer.unobserve(entry.target);
               }
             }
           },
           {
             threshold: 0.12,
-            rootMargin: '0px 0px -40px 0px',
-          }
+            rootMargin: "0px 0px -40px 0px",
+          },
         );
 
         elementos.forEach((el) => observer.observe(el));
 
-        // Respaldo de seguridad si algún elemento visible queda pendiente por carga tardía
         window.setTimeout(() => {
           elementos.forEach((el) => {
-            if (!el.classList.contains('visible')) {
+            if (!el.classList.contains("visible")) {
               const rect = el.getBoundingClientRect();
               if (rect.top < window.innerHeight + 100) {
-                el.classList.add('visible');
+                el.classList.add("visible");
                 observer.unobserve(el);
               }
             }
@@ -67,12 +111,14 @@ const { title = 'The Daily Chronicle | Noticias de Chile y Análisis Liberal' } 
         }, 1200);
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initReveal, { once: true });
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initReveal, {
+          once: true,
+        });
       } else {
         initReveal();
       }
-      document.addEventListener('astro:page-load', initReveal);
+      document.addEventListener("astro:page-load", initReveal);
     </script>
   </body>
 </html>

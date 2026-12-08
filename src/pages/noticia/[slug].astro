@@ -43,9 +43,18 @@ const parrafos = String(noticia.contenido || '')
   .split(/\n{2,}/)
   .map((p) => p.trim())
   .filter(Boolean);
+const seoDescription = (
+  noticia.bajada || String(noticia.contenido || '').replace(/\s+/g, ' ').trim()
+).slice(0, 155);
+const seoImage = noticia.imagen_url || noticia.imagen || '/img/fallback-politica.jpg';
 ---
 
-<Layout title={`${noticia.titulo} | The Daily Chronicle`}>
+<Layout
+  title={`${noticia.titulo} | The Daily Chronicle Chile`}
+  description={seoDescription}
+  image={seoImage}
+  type="article"
+>
     <header class="bg-white border-b-2 border-slate-900">
       <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
         <a href="/" class="font-editorial text-2xl sm:text-3xl font-extrabold text-slate-950">THE DAILY CHRONICLE</a>
