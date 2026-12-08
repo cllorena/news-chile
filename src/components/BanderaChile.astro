@@ -1,0 +1,23 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: sizeClass = 'w-7 h-[19px] sm:w-8 sm:h-[21px]' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 900 600"
+  role="img"
+  aria-label="Bandera de Chile"
+  class={`${sizeClass} shrink-0 rounded-[2px] shadow-xs ring-1 ring-slate-900/15`}
+>
+  <rect x="0" y="0" width="900" height="300" fill="#FFFFFF" />
+  <rect x="0" y="300" width="900" height="300" fill="#D52B1E" />
+  <rect x="0" y="0" width="300" height="300" fill="#0039A6" />
+  <polygon
+    fill="#FFFFFF"
+    points="150,75 166.84,126.82 221.33,126.82 177.25,158.85 194.08,210.68 150,178.65 105.92,210.68 122.75,158.85 78.67,126.82 133.16,126.82"
+  />
+</svg>

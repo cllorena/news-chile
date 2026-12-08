@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { CATEGORIAS_MENU, formatearFecha, getNoticias, tieneImagenValida } from '../lib/noticias.js';
 import Sidebar from '../components/Sidebar.astro';
+import BanderaChile from '../components/BanderaChile.astro';
 
 const noticias = getNoticias();
 
@@ -32,7 +33,10 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', { weekday: 'long', year:
           </div>
           <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-red-700">Periodismo Independiente · Libre Mercado</span>
         </div>
-        <h1 class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950">THE DAILY CHRONICLE</h1>
+        <h1 class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 inline-flex items-center justify-center flex-wrap gap-3">
+          <span>THE DAILY CHRONICLE</span>
+          <BanderaChile class="w-8 h-[21px] sm:w-10 sm:h-[27px]" />
+        </h1>
       </div>
 
       <nav class="border-t border-b-2 border-slate-900 bg-white sticky top-0 z-20">

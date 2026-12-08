@@ -7,6 +7,7 @@ import {
   normalizarCategoria,
 } from '../../lib/noticias.js';
 import Sidebar from '../../components/Sidebar.astro';
+import BanderaChile from '../../components/BanderaChile.astro';
 
 const { categoria } = Astro.params;
 const catConfig = CATEGORIAS_MENU.find((c) => c.slug === normalizarCategoria(categoria));
@@ -46,7 +47,10 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', {
           </div>
           <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-red-700">Periodismo Independiente · Libre Mercado</span>
         </div>
-        <a href="/" class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950">THE DAILY CHRONICLE</a>
+        <a href="/" class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 inline-flex items-center justify-center flex-wrap gap-3">
+          <span>THE DAILY CHRONICLE</span>
+          <BanderaChile />
+        </a>
       </div>
 
       <nav class="border-t border-b-2 border-slate-900 bg-white sticky top-0 z-20">

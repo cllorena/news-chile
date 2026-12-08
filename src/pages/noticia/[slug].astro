@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { formatearFecha, getNoticiaPorSlug } from '../../lib/noticias.js';
 import { supabase } from '../../lib/supabase.js';
 import Sidebar from '../../components/Sidebar.astro';
+import BanderaChile from '../../components/BanderaChile.astro';
 
 const { slug } = Astro.params;
 const noticia = getNoticiaPorSlug(slug);
@@ -57,7 +58,10 @@ const seoImage = noticia.imagen_url || noticia.imagen || '/img/fallback-politica
 >
     <header class="bg-white border-b-2 border-slate-900">
       <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-        <a href="/" class="font-editorial text-2xl sm:text-3xl font-extrabold text-slate-950">THE DAILY CHRONICLE</a>
+        <a href="/" class="font-editorial text-2xl sm:text-3xl font-extrabold text-slate-950 inline-flex items-center gap-3">
+          <span>THE DAILY CHRONICLE</span>
+          <BanderaChile />
+        </a>
         <a href="/" class="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline">← Volver a Portada</a>
       </div>
     </header>
