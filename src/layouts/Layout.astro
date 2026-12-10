@@ -68,7 +68,6 @@ const ogImageUrl =
 
   <body class="bg-[#F8F9FA] text-slate-900 antialiased">
     <slot />
-
     <script>
       function initReveal() {
         const elementos = Array.from(
@@ -81,34 +80,35 @@ const ogImageUrl =
           return;
         }
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
-              }
-            }
-          },
-          {
-            threshold: 0.12,
-            rootMargin: "0px 0px -80px 0px",
-          },
-        );
+        // Esperar dos frames garantiza que el navegador pinte primero opacity: 0 y translateY
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            let visiblesIniciales = 0;
 
-        elementos.forEach((el) => observer.observe(el));
+            const observer = new IntersectionObserver(
+              (entries) => {
+                for (const entry of entries) {
+                  if (entry.isIntersecting) {
+                    const el = entry.target as HTMLElement;
+                    // Si entra en el primer pantallazo, escalonar su aparición en cascada
+                    if (performance.now() < 1500) {
+                      el.style.transitionDelay = `${Math.min(visiblesIniciales * 90, 450)}ms`;
+                      visiblesIniciales++;
+                    }
+                    el.classList.add("visible");
+                    observer.unobserve(el);
+                  }
+                }
+              },
+              {
+                threshold: 0.1,
+                rootMargin: "0px 0px -60px 0px",
+              },
+            );
 
-        window.setTimeout(() => {
-          elementos.forEach((el) => {
-            if (!el.classList.contains("visible")) {
-              const rect = el.getBoundingClientRect();
-              if (rect.top < window.innerHeight + 100) {
-                el.classList.add("visible");
-                observer.unobserve(el);
-              }
-            }
+            elementos.forEach((el) => observer.observe(el));
           });
-        }, 1200);
+        });
       }
 
       if (document.readyState === "loading") {
