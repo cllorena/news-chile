@@ -126,3 +126,52 @@ export function tieneImagenValida(noticia) {
   }
   return url.startsWith('http://') || url.startsWith('https://');
 }
+/**
+ * Calcula el conjunto de noticias recientes (últimos N días, con respaldo mínimo)
+ * y el archivo histórico sin solapamientos ni omisiones.
+ * @param {number} dias
+ * @param {number} minimoPortada
+ * @returns {{ recientes: Array<Record<string, any>>, archivo: Array<Record<string, any>> }}
+ */
+export function particionarNoticiasPorPeriodo(dias = 7, minimoPortada = 12) {
+  const todas = getNoticias();
+  if (todas.length === 0) {
+    return { recientes: [], archivo: [] };
+  }
+
+  const limiteMs = Date.now() - dias * 24 * 60 * 60 * 1000;
+  const dentroDeVentana = todas.filter((n) => {
+    const ts = n?.fecha_publicacion ? new Date(n.fecha_publicacion).getTime() : 0;
+    return !Number.isNaN(ts) && ts >= limiteMs;
+  });
+
+  // Si en los últimos 7 días hubo menos de `minimoPortada` noticias,
+  // tomamos al menos las `minimoPortada` más recientes para que la portada siempre luzca completa.
+  const recientes =
+    dentroDeVentana.length >= minimoPortada
+      ? dentroDeVentana
+      : todas.slice(0, minimoPortada);
+
+  const slugsRecientes = new Set(recientes.map((n) => n.slug));
+  const archivo = todas.filter((n) => !slugsRecientes.has(n.slug));
+
+  return { recientes, archivo };
+}
+
+/**
+ * Devuelve las noticias recientes de los últimos N días para la portada.
+ * @param {number} dias
+ * @returns {Array<Record<string, any>>}
+ */
+export function getNoticiasRecientes(dias = 7) {
+  return particionarNoticiasPorPeriodo(dias).recientes;
+}
+
+/**
+ * Devuelve las noticias de períodos anteriores (fuera de la ventana de portada).
+ * @param {number} dias
+ * @returns {Array<Record<string, any>>}
+ */
+export function getNoticiasArchivo(dias = 7) {
+  return particionarNoticiasPorPeriodo(dias).archivo;
+}

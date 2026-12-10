@@ -1,0 +1,170 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  CATEGORIAS_MENU,
+  formatearFecha,
+  getNoticiasArchivo,
+  tieneImagenValida,
+} from '../lib/noticias.js';
+import Sidebar from '../components/Sidebar.astro';
+import BanderaChile from '../components/BanderaChile.astro';
+
+const todasArchivo = getNoticiasArchivo(7);
+const porPagina = 20;
+const totalPaginas = Math.max(1, Math.ceil(todasArchivo.length / porPagina));
+const paginaSolicitada = Number(Astro.url.searchParams.get('pagina')) || 1;
+const paginaActual = Math.min(Math.max(1, Math.floor(paginaSolicitada)), totalPaginas);
+
+const inicio = (paginaActual - 1) * porPagina;
+const noticiasPagina = todasArchivo.slice(inicio, inicio + porPagina);
+
+const obtenerImagen = (item: Record<string, any>) =>
+  tieneImagenValida(item)
+    ? item.imagen_url
+    : item.categoria === 'Economía'
+      ? '/img/fallback-economia.jpg'
+      : '/img/fallback-politica.jpg';
+
+const fechaHoy = new Date().toLocaleDateString('es-CL', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<Layout title="Archivo de Noticias | The Daily Chronicle Chile">
+  <div class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
+      <span class="capitalize">{fechaHoy} · Edición Chile</span>
+      <span class="text-amber-400 font-medium">news-chile.com</span>
+    </div>
+  </div>
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-7 flex flex-col items-center text-center">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-11 h-11 bg-slate-950 text-amber-400 rounded-lg flex items-center justify-center border-2 border-red-700">
+          <svg xmlns="http://w3.org" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+            <path d="M18 14h-8" /><path d="M15 18h-5" /><path d="M10 6h8v4h-8V6Z" />
+          </svg>
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-red-700">Periodismo Independiente · Libre Mercado</span>
+      </div>
+      <a href="/" class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 inline-flex items-center justify-center flex-wrap gap-3">
+        <span>THE DAILY CHRONICLE</span>
+        <BanderaChile />
+      </a>
+    </div>
+
+    <nav class="border-t border-b-2 border-slate-900 bg-white sticky top-0 z-20">
+      <ul class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+        <li><a href="/" class="hover:text-red-700">Portada</a></li>
+        {CATEGORIAS_MENU.map((cat) => (
+          <li><a href={`/categoria/${cat.slug}`} class="hover:text-red-700">{cat.nombre}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-8 space-y-6">
+      <div class="reveal border-b-2 border-slate-900 pb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <a href="/" class="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline block mb-1">
+            ← Volver a Portada
+          </a>
+          <h1 class="font-editorial text-3xl font-bold text-slate-950">Archivo de Noticias</h1>
+        </div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          {todasArchivo.length} {todasArchivo.length === 1 ? 'artículo' : 'artículos'} · Página {paginaActual} de {totalPaginas}
+        </span>
+      </div>
+
+      {noticiasPagina.length > 0 ? (
+        <div class="space-y-4">
+          {noticiasPagina.map((item, idx) => (
+            <article class={`reveal ${idx % 2 === 1 ? 'reveal-delay-1' : ''} bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row gap-5`}>
+              <a href={`/noticia/${item.slug}`} class="sm:w-48 h-40 sm:h-32 shrink-0 rounded-lg overflow-hidden bg-slate-100 block">
+                <img
+                  src={obtenerImagen(item)}
+                  alt={item.titulo}
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </a>
+              <div class="flex flex-col justify-between min-w-0 flex-1">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                    <span class="font-bold uppercase text-red-700">{item.categoria}</span>
+                    <span class="text-slate-400">
+                      {item.fuente_original}{formatearFecha(item.fecha_publicacion) ? ` • ${formatearFecha(item.fecha_publicacion)}` : ''}
+                    </span>
+                  </div>
+                  <h2 class="font-editorial text-xl font-bold text-slate-900 leading-snug mb-2">
+                    <a href={`/noticia/${item.slug}`} class="hover:text-red-700 transition-colors">{item.titulo}</a>
+                  </h2>
+                  <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">{item.bajada}</p>
+                </div>
+                <div class="mt-3">
+                  <a href={`/noticia/${item.slug}`} class="text-xs font-bold text-red-700 hover:underline">
+                    Leer nota completa →
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+          <p class="text-sm text-slate-600 mb-3">Aún no hay noticias archivadas de períodos anteriores.</p>
+          <a href="/" class="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline">← Volver a Portada</a>
+        </div>
+      )}
+
+      {totalPaginas > 1 && (
+        <nav aria-label="Paginación del archivo" class="pt-4 flex items-center justify-between border-t border-slate-200">
+          {paginaActual > 1 ? (
+            <a
+              href={paginaActual - 1 === 1 ? '/archivo' : `/archivo?pagina=${paginaActual - 1}`}
+              class="px-4 py-2 border border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
+            >
+              ← Más recientes
+            </a>
+          ) : (
+            <span class="px-4 py-2 border border-slate-200 text-slate-300 text-xs font-bold uppercase tracking-wider rounded-lg cursor-not-allowed">
+              ← Más recientes
+            </span>
+          )}
+
+          <span class="text-xs font-semibold text-slate-500">
+            Página {paginaActual} de {totalPaginas}
+          </span>
+
+          {paginaActual < totalPaginas ? (
+            <a
+              href={`/archivo?pagina=${paginaActual + 1}`}
+              class="px-4 py-2 border border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
+            >
+              Anteriores →
+            </a>
+          ) : (
+            <span class="px-4 py-2 border border-slate-200 text-slate-300 text-xs font-bold uppercase tracking-wider rounded-lg cursor-not-allowed">
+              Anteriores →
+            </span>
+          )}
+        </nav>
+      )}
+    </div>
+
+    <Sidebar />
+  </main>
+
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-center text-xs gap-4">
+      <p>© 2026 The Daily Chronicle / news-chile.com · Santiago, Chile.</p>
+      <p class="text-slate-500">Automatizado localmente con Node.js · Alojado en infraestructura propia.</p>
+    </div>
+  </footer>
+</Layout>

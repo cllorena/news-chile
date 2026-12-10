@@ -1,10 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { CATEGORIAS_MENU, formatearFecha, getNoticias, tieneImagenValida } from '../lib/noticias.js';
+import {
+  CATEGORIAS_MENU,
+  formatearFecha,
+  particionarNoticiasPorPeriodo,
+  tieneImagenValida,
+} from '../lib/noticias.js';
 import Sidebar from '../components/Sidebar.astro';
 import BanderaChile from '../components/BanderaChile.astro';
 
-const noticias = getNoticias();
+const { recientes: noticias, archivo } = particionarNoticiasPorPeriodo(7, 12);
 
 const noticiaPrincipal =
   noticias.length > 0 ? noticias.find((n) => tieneImagenValida(n)) ?? noticias.at(0) : null;
@@ -128,6 +133,17 @@ const fechaHoy = new Date().toLocaleDateString('es-CL', { weekday: 'long', year:
                 )}
               </article>
             ))}
+          </div>
+        )}
+
+        {archivo.length > 0 && (
+          <div class="reveal pt-4 flex justify-center">
+            <a
+              href="/archivo"
+              class="inline-flex items-center gap-2 px-6 py-3 border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
+            >
+              Ver más noticias de períodos anteriores ({archivo.length}) →
+            </a>
           </div>
         )}
       </div>
