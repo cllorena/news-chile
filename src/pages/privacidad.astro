@@ -1,0 +1,66 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeaderEditorial from '../components/HeaderEditorial.astro';
+import Sidebar from '../components/Sidebar.astro';
+---
+
+<Layout
+  title="Política de Privacidad | The Daily Chronicle Chile"
+  description="Política de privacidad, uso de cookies de Google Analytics 4 y Google AdSense, y manejo de comentarios en The Daily Chronicle Chile."
+>
+  <HeaderEditorial />
+
+  <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <article class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-6">
+      <div class="border-b-2 border-slate-900 pb-3">
+        <a href="/" class="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline block mb-1">
+          ← Volver a Portada
+        </a>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-950">Política de Privacidad</h1>
+      </div>
+
+      <p class="text-base text-slate-700 leading-relaxed">
+        En <strong>The Daily Chronicle Chile</strong> (<code>news-chile.com</code>) respetamos la privacidad de nuestros lectores. Esta política explica qué datos se recopilan al navegar por el portal y cómo se utilizan.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">1. Google Analytics 4</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Utilizamos <strong>Google Analytics 4 (GA4)</strong> para obtener estadísticas agregadas de tráfico, páginas visitadas y rendimiento técnico del sitio. Esta herramienta emplea cookies o identificadores anónimos con fines exclusivamente analíticos y de mejora editorial.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">2. Publicidad y Cookies de Google AdSense</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Este sitio puede mostrar anuncios gestionados por <strong>Google AdSense</strong> y proveedores de publicidad de terceros, los cuales utilizan cookies para publicar anuncios basados en visitas anteriores del usuario a este u otros sitios web. El uso de cookies de publicidad permite a Google y a sus socios mostrar anuncios relevantes para los lectores.
+      </p>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Puedes inhabilitar la publicidad personalizada en cualquier momento visitando la página de{' '}
+        <a
+          href="https://adssettings.google.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-slate-950 font-semibold underline decoration-red-700 underline-offset-4 hover:text-red-700"
+        >
+          Configuración de anuncios de Google (adssettings.google.com)
+        </a>.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">3. Comentarios de los Lectores (Supabase)</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Al publicar un análisis o comentario en una noticia, almacenamos únicamente el nombre o seudónimo ingresado, el texto del comentario y la fecha de publicación en nuestra base de datos gestionada mediante <strong>Supabase</strong>. No solicitamos contraseñas, correos ni datos bancarios para comentar, y los mensajes pasan por moderación antes de hacerse públicos.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">4. Contacto</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Si deseas solicitar la eliminación de un comentario o realizar consultas sobre privacidad y tratamiento de datos, escríbenos a{' '}
+        <a
+          href="mailto:contacto@impulnex.cl"
+          class="text-slate-950 font-semibold underline decoration-red-700 underline-offset-4 hover:text-red-700"
+        >
+          contacto@impulnex.cl
+        </a>.
+      </p>
+    </article>
+
+    <Sidebar />
+  </main>
+</Layout>

@@ -69,13 +69,20 @@ const ogImageUrl =
   <body class="bg-[#F8F9FA] text-slate-900 antialiased">
     <slot />
     <footer class="bg-white border-t-2 border-slate-900 mt-16">
-      <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs">
+      <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-xs">
         <p class="text-slate-800 leading-relaxed max-w-2xl">
           <strong class="font-editorial text-sm text-slate-950">The Daily Chronicle Chile</strong> — Portal independiente de noticias, análisis y actualidad política y económica. Publicado desde Santiago de Chile.
         </p>
-        <p class="text-slate-900 shrink-0">
-          Contacto: <a href="mailto:contacto@impulnex.cl" class="text-slate-950 font-semibold underline decoration-red-700 underline-offset-4 hover:text-red-700 transition-colors">contacto@impulnex.cl</a>
-        </p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 shrink-0">
+          <nav aria-label="Enlaces legales e institucionales" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-900 font-semibold">
+            <a href="/quienes-somos" class="hover:text-red-700 underline decoration-slate-300 underline-offset-4 hover:decoration-red-700 transition-colors">Quiénes Somos</a>
+            <a href="/privacidad" class="hover:text-red-700 underline decoration-slate-300 underline-offset-4 hover:decoration-red-700 transition-colors">Política de Privacidad</a>
+            <a href="/terminos" class="hover:text-red-700 underline decoration-slate-300 underline-offset-4 hover:decoration-red-700 transition-colors">Términos y Condiciones</a>
+          </nav>
+          <p class="text-slate-900">
+            Contacto: <a href="mailto:contacto@impulnex.cl" class="text-slate-950 font-semibold underline decoration-red-700 underline-offset-4 hover:text-red-700 transition-colors">contacto@impulnex.cl</a>
+          </p>
+        </div>
       </div>
     </footer>
     <script>

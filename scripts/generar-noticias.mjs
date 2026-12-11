@@ -26,7 +26,7 @@ const PLACEHOLDER_IMG = '/img/placeholder-noticia.jpg';
 
 const MAX_POR_MEDIO = 3;
 const MAX_POR_EJECUCION = 5;
-const MAX_NOTICIAS = 150;
+const MAX_NOTICIAS = 2000;
 const PAUSA_IMAGEN_MS = 60000;
 const PAUSA_REINTENTO_IMAGEN_MS = 30000;
 const MAX_REINTENTOS_IMAGEN = 3;
@@ -323,7 +323,7 @@ Redacta una nota periodística original en español de Chile (sin copiar textual
 - "titulo": titular periodístico atractivo y preciso en español.
 - "slug": identificador URL en minúsculas, sin tildes ni caracteres especiales, separado por guiones.
 - "bajada": resumen informativo de 1 o 2 oraciones.
-- "contenido": cuerpo de la noticia de 3 a 4 párrafos bien redactados y separados por doble salto de línea.
+- "contenido": cuerpo de la noticia de 4 párrafos extensos y bien desarrollados (mínimo 350 palabras en total), separados por doble salto de línea, citando de forma natural a la fuente original (${titular.fuente_original}) y aportando contexto institucional o económico chileno.
 - "analisis_editorial": párrafo breve (2 a 3 oraciones) con perspectiva editorial liberal clásica sobre el impacto económico, institucional o fiscal del hecho.
 - "categoria": estrictamente una de estas dos únicas opciones: "Política Chilena" o "Economía".
 - "prompt_imagen": descripción en inglés para generar una fotografía de fotoperiodismo realista relacionada con la noticia, sin texto, sin letras ni marcas de agua.`;

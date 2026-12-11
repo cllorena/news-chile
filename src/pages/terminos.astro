@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeaderEditorial from '../components/HeaderEditorial.astro';
+import Sidebar from '../components/Sidebar.astro';
+---
+
+<Layout
+  title="Términos y Condiciones | The Daily Chronicle Chile"
+  description="Reglas de uso del portal, propiedad intelectual, atribución de fuentes y normas de comentarios en The Daily Chronicle Chile."
+>
+  <HeaderEditorial />
+
+  <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <article class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-6">
+      <div class="border-b-2 border-slate-900 pb-3">
+        <a href="/" class="text-xs font-bold uppercase tracking-wider text-red-700 hover:underline block mb-1">
+          ← Volver a Portada
+        </a>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-950">Términos y Condiciones</h1>
+      </div>
+
+      <p class="text-base text-slate-700 leading-relaxed">
+        El acceso y uso de <strong>The Daily Chronicle Chile</strong> (<code>news-chile.com</code>) implica la aceptación de las siguientes condiciones generales de uso.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">1. Uso del Portal y Carácter Informativo</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Los contenidos publicados tienen fines estrictamente informativos y de análisis editorial. Aunque procuramos mantener la máxima precisión y actualidad, las notas no constituyen asesoría financiera, tributaria ni legal personalizada.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">2. Propiedad Intelectual y Atribución de Fuentes</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        La redacción periodística original, los bloques de análisis editorial y el diseño del portal pertenecen a <strong>The Daily Chronicle Chile</strong>. Cada artículo cita expresamente su medio o institución de origen e incluye un enlace directo a la publicación original cuando corresponde, reconociendo la titularidad de las fuentes primarias.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">3. Normas de Comentarios</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Fomentamos el debate abierto, respetuoso y fundamentado en la sección de comentarios. No se tolerarán insultos, amenazas, spam, suplantación de identidad ni contenido ilícito. La administración se reserva el derecho de moderar, rechazar o retirar comentarios que contravengan estas normas.
+      </p>
+
+      <h2 class="font-editorial text-2xl font-bold text-slate-950 pt-2">4. Contacto</h2>
+      <p class="text-base text-slate-700 leading-relaxed">
+        Para consultas legales, solicitudes de rectificación o avisos relacionados con estos términos, contáctanos en{' '}
+        <a
+          href="mailto:contacto@impulnex.cl"
+          class="text-slate-950 font-semibold underline decoration-red-700 underline-offset-4 hover:text-red-700"
+        >
+          contacto@impulnex.cl
+        </a>.
+      </p>
+    </article>
+
+    <Sidebar />
+  </main>
+</Layout>

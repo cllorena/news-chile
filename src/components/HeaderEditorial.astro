@@ -1,0 +1,59 @@
+---
+import { CATEGORIAS_MENU } from '../lib/noticias.js';
+import BanderaChile from './BanderaChile.astro';
+
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = '' } = Astro.props;
+
+const fechaHoy = new Date().toLocaleDateString('es-CL', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<div class="bg-slate-950 text-slate-400 text-xs border-b border-slate-800">
+  <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
+    <span class="capitalize">{fechaHoy} · Edición Chile</span>
+    <span class="text-amber-400 font-medium">news-chile.com</span>
+  </div>
+</div>
+
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 py-7 flex flex-col items-center text-center">
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-11 h-11 bg-slate-950 text-amber-400 rounded-lg flex items-center justify-center border-2 border-red-700">
+        <svg xmlns="http://w3.org" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+          <path d="M18 14h-8" /><path d="M15 18h-5" /><path d="M10 6h8v4h-8V6Z" />
+        </svg>
+      </div>
+      <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-red-700">Periodismo Independiente · Libre Mercado</span>
+    </div>
+    <a href="/" class="font-editorial text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 inline-flex items-center justify-center flex-wrap gap-3">
+      <span>THE DAILY CHRONICLE</span>
+      <BanderaChile />
+    </a>
+  </div>
+
+  <nav class="border-t border-b-2 border-slate-900 bg-white sticky top-0 z-20">
+    <ul class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+      <li><a href="/" class="hover:text-red-700">Portada</a></li>
+      {CATEGORIAS_MENU.map((cat) => (
+        <li><a href={`/categoria/${cat.slug}`} class="hover:text-red-700">{cat.nombre}</a></li>
+      ))}
+      <li>
+        <a
+          href="/quienes-somos"
+          class={activePath === '/quienes-somos' ? 'text-red-700 border-b-2 border-red-700 pb-0.5' : 'hover:text-red-700'}
+        >
+          Quiénes Somos
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
