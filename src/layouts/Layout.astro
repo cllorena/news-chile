@@ -68,6 +68,16 @@ const ogImageUrl =
 
   <body class="bg-[#F8F9FA] text-slate-900 antialiased">
     <slot />
+    <footer class="bg-white border-t-2 border-slate-900 mt-16">
+      <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs">
+        <p class="text-slate-800 leading-relaxed max-w-2xl">
+          <strong class="font-editorial text-sm text-slate-950">The Daily Chronicle Chile</strong> — Portal independiente de noticias, análisis y actualidad política y económica. Publicado desde Santiago de Chile.
+        </p>
+        <p class="text-slate-900 shrink-0">
+          Contacto: <a href="mailto:contacto@impulnex.cl" class="text-slate-950 font-semibold underline decoration-red-700 underline-offset-4 hover:text-red-700 transition-colors">contacto@impulnex.cl</a>
+        </p>
+      </div>
+    </footer>
     <script>
       function initReveal() {
         const elementos = Array.from(
